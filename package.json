@@ -1,0 +1,3 @@
+{ "name": "rpi-viewport", "version": "0.1.0", "private": true, "description": "Client compatible UniFi Protect Viewport pour Raspberry Pi / Linux",
+  "scripts": { "adopt": "node viewport.js adopt", "start": "node viewport.js run", "test": "node test/unit.js" },
+  "engines": { "node": ">=18" }, "dependencies": { "ws": "^8.18.0" } }
