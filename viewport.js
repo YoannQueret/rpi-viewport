@@ -44,7 +44,7 @@ function run() {
   process.on('SIGTERM', () => quit(0)); process.on('SIGINT', () => quit(0));
   if (id.adopted) { current = display(null, scr, status, quit); return; }
   // Not adopted yet: waiting screen, then start as soon as Protect sends the token
-  const wait = (msg) => { const ip = ips().join(', '); if (!id.adopted && !current) status.show(`Viewport waiting for adoption\n\n${msg || 'Open Protect > Devices and click "Adopt"'}\n\nIP address: ${ip || 'no network'}`); };
+  const wait = (msg) => { const ip = ips().join(', '); if (!id.adopted && !current) status.show(`Viewport waiting for adoption\n\n${msg || 'Open Protect > Devices and click \'Adopt\''}\n\nIP address: ${ip || 'no network'}`); };
   wait(); const refresh = setInterval(() => wait(), 15000); log('waiting for adoption in Protect');
   srv = adoptServer({ id, log, port: ports.adopt, onToken: (token, hosts) => {
     if (current) return; id.save({ hosts });
