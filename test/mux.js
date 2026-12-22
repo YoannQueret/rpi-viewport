@@ -1,5 +1,5 @@
 'use strict';
-// Multiplexeur UBV minimal pour les tests (inverse de lib/ubv.js).
+// Minimal UBV multiplexer for the tests (the inverse of lib/ubv.js).
 function rec(id, seq, f, clk, fields, data) {
   const h = Buffer.alloc(8); h[0] = 0xa0; h.writeUInt16BE(id, 1); h[3] = h[0] ^ h[1] ^ h[2]; h[4] = f; h[5] = clk; h.writeUInt16BE(seq & 0xffff, 6);
   const n = Buffer.alloc(4); n.writeUInt32BE(data.length);

@@ -1,44 +1,44 @@
 # rpi-viewport
 
-Fait passer un Raspberry Pi 4 pour un UniFi Protect Viewport : il apparaît dans Protect, affiche la Live View qu'on lui assigne et suit les changements.
-Client indépendant, non officiel, écrit d'après l'analyse du protocole du Viewport 1.4.39. Il ne contient pas de code Ubiquiti.
+Makes a Raspberry Pi 4 pass for a UniFi Protect Viewport: it shows up in Protect, displays the Live View assigned to it and follows changes.
+An independent, unofficial client, written from an analysis of the Viewport 1.4.39 protocol. It contains no Ubiquiti code.
 
-**État : prototype.** Testé de bout en bout contre une console simulée (`test/fake-console.js`), pas encore contre une vraie console ni sur un vrai Pi.
+**Status: prototype.** Tested end to end against a simulated console (`test/fake-console.js`), not yet against a real console nor on a real Pi.
 
-## Carte SD prête à démarrer
-Sur un PC Linux (environ 6 Go libres) :
+## Ready-to-boot SD card
+On a Linux PC (about 6 GB free):
 
     tar xzf rpi-viewport.tar.gz && cd rpi-viewport
     sudo ./make-image.sh
 
-Le script télécharge Raspberry Pi OS Lite 64 bits, vérifie sa somme SHA-256 et produit `rpi-viewport.img`, à écrire avec Raspberry Pi Imager (« Use custom », **sans** personnalisation) ou `dd`.
-Au premier démarrage, le Pi doit être en **Ethernet avec accès à Internet**, sur le **même réseau (VLAN) que la console**. Il installe ses paquets en quelques minutes, puis affiche « en attente d'adoption ».
-Dans Protect, ouvrir Devices, cliquer sur **Adopt**, puis assigner une Live View. Aucune connexion au Pi n'est nécessaire.
+The script downloads Raspberry Pi OS Lite 64-bit, verifies its SHA-256 sum and produces `rpi-viewport.img`, to be written with Raspberry Pi Imager ("Use custom", **without** customisation) or `dd`.
+On first boot, the Pi must be on **Ethernet with Internet access**, on the **same network (VLAN) as the console**. It installs its packages in a few minutes, then displays "waiting for adoption".
+In Protect, open Devices, click **Adopt**, then assign a Live View. No connection to the Pi is needed.
 
-## Installation sur un Pi existant
-Raspberry Pi OS **Lite 64 bits**, écran HDMI en 1080p de préférence.
+## Installing on an existing Pi
+Raspberry Pi OS **Lite 64-bit**, HDMI display at 1080p preferably.
 
     sudo ./install.sh
     journalctl -u rpi-viewport -f
 
-Si l'appareil n'apparaît pas dans Protect (autre VLAN par exemple), `viewport-adopt` fait l'adoption depuis le Pi avec un compte **local** administrateur, sans double authentification. Le compte n'est pas enregistré.
-Ports à ouvrir du Pi vers la console : TCP 7442 (contrôle), 7446 (vidéo), 443 (`viewport-adopt` seulement). De la console vers le Pi : UDP 10001 (découverte) et TCP 8080 (adoption, fermé ensuite).
+If the device does not show up in Protect (a different VLAN, for instance), `viewport-adopt` performs the adoption from the Pi with a **local** administrator account, without two-factor authentication. The account is not stored.
+Ports to open from the Pi to the console: TCP 7442 (control), 7446 (video), 443 (`viewport-adopt` only). From the console to the Pi: UDP 10001 (discovery) and TCP 8080 (adoption, closed afterwards).
 
-## Réglages (`/opt/rpi-viewport/config.json`)
-| Clé | Rôle |
+## Settings (`/opt/rpi-viewport/config.json`)
+| Key | Purpose |
 |---|---|
-| `maxHeight` | Hauteur maximale des flux demandés. 1080 sur Pi 4 : son décodeur H.264 ne va pas au-delà. |
-| `hwdec` | Décodeur mpv par codec. `no` force le logiciel. mpv repasse seul en logiciel si le décodeur échoue. |
-| `screen` | `[largeur, hauteur]` si la détection échoue. |
-| `debug` | Journalise les messages de la console et écrit `/tmp/viewport-mpv-N.log`. Contient des données de votre installation : à relire avant de partager. |
+| `maxHeight` | Maximum height of the requested streams. 1080 on a Pi 4: its H.264 decoder goes no higher. |
+| `hwdec` | mpv decoder per codec. `no` forces software decoding. mpv falls back to software on its own if the decoder fails. |
+| `screen` | `[width, height]` if detection fails. |
+| `debug` | Logs the console's messages and writes `/tmp/viewport-mpv-N.log`. Contains data from your installation: read it again before sharing it. |
 
-## Dépannage
-- **Premier démarrage** : `journalctl -u viewport-firstboot -f`.
-- **Vérifier le décodage matériel** : `debug: true`, redémarrer, puis `grep -i "hardware decoding" /tmp/viewport-mpv-*.log` (le service n'isole pas /tmp).
-- **« le certificat a changé »** : normal après le remplacement de la console ou de son certificat. Supprimer `state/pins.json`.
-- **Appareil supprimé de Protect** : il revient tout seul en attente d'adoption, immédiatement ou après une dizaine de minutes de refus.
-- **La console a changé d'adresse IP** : supprimer l'appareil de Protect ne suffit pas, il faut réécrire la carte ou vider `state/`.
+## Troubleshooting
+- **First boot**: `journalctl -u viewport-firstboot -f`.
+- **Check hardware decoding**: `debug: true`, reboot, then `grep -i "hardware decoding" /tmp/viewport-mpv-*.log` (the service does not isolate /tmp).
+- **"the certificate changed"**: normal after the console or its certificate has been replaced. Delete `state/pins.json`.
+- **Device removed from Protect**: it goes back to waiting for adoption on its own, either immediately or after about ten minutes of refusals.
+- **The console changed IP address**: removing the device from Protect is not enough, you have to rewrite the card or empty `state/`.
 
-## Limites
-Pas de son, de PTZ ni de correction fisheye. La rotation « par mouvement » se fait au temps. Les mises à jour de firmware envoyées par Protect sont refusées.
-Un emplacement sans flux devient noir après 5 à 20 secondes au lieu de rester figé.
+## Limitations
+No audio, no PTZ, no fisheye correction. "Motion-based" rotation is time-based. Firmware updates sent by Protect are refused.
+A slot with no stream turns black after 5 to 20 seconds instead of staying frozen.

@@ -10,4 +10,4 @@ for (const chunk of [1e9, 1000, 333]) for (const trailer of [false, true]) for (
 A.throws(() => new UbvDemuxer(() => {}).push(Buffer.from('a0000000ffffffff', 'hex')));
 A.deepEqual(decode(encode({ type: 'request', action: 'x' }, { a: 1 })), [{ header: { type: 'request', action: 'x' }, body: { a: 1 } }]);
 for (let n = 1; n <= 16; n++) { const l = layout(n, 1920, 1080); A.equal(l.length, n); l.forEach((a, i) => { A.ok(a.x >= 0 && a.y >= 0 && a.x + a.w <= 1920 && a.y + a.h <= 1080, n); l.forEach((b, j) => i < j && A.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `${n}: ${i}/${j}`)); }); }
-console.log('tests unitaires : OK');
+console.log('unit tests: OK');
