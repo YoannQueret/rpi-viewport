@@ -56,6 +56,11 @@ sed -i '1s/ quiet\b//; 1s/ splash\b//' "$B/cmdline.txt"
 
 # Compte pi + SSH, sans assistant de premier démarrage
 awk -F: -v OFS=: -v h="$HASH" '$1=="pi"{$2=h}1' "$R/etc/shadow" > "$R/etc/shadow.new"; cat "$R/etc/shadow.new" > "$R/etc/shadow"; rm "$R/etc/shadow.new"
+if [ -n "$PW" ]; then   # le compte pi est livré avec un shell désactivé
+  sed -i '/^pi:/s#:[^:]*$#:/bin/bash#' "$R/etc/passwd"
+  grep -q '^pi:.*:/bin/bash$' "$R/etc/passwd" || die "impossible d'activer le compte pi"
+  rm -f "$R/etc/ssh/sshd_config.d/rename_user.conf"   # bandeau « no valid user »
+fi
 ln -sfn /dev/null "$R/etc/systemd/system/userconfig.service"
 [ ! -d "$R/etc/cloud" ] || touch "$R/etc/cloud/cloud-init.disabled"
 mkdir -p "$R/etc/systemd/system/multi-user.target.wants"
