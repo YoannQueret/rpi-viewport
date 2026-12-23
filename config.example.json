@@ -2,7 +2,8 @@
   "stateDir": "./state",
   "screen": null,
   "maxHeight": 1080,
-  "hwdec": { "h264": "v4l2m2m-copy", "h265": "drm-copy" },
-  "mpvArgs": ["--scale=bilinear", "--cscale=bilinear", "--dscale=bilinear", "--correct-downscaling=no"],
+  "maxLagBytes": 131072,
+  "hwdec": { "h264": "v4l2m2m", "h265": "drm" },
+  "mpvArgs": ["--vo=gpu-next", "--scale=bilinear", "--cscale=bilinear", "--dscale=bilinear", "--correct-downscaling=no"],
   "debug": false
 }
