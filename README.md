@@ -58,20 +58,21 @@ Nothing has to reach the Pi when it is adopted from the Pi itself.
 | `console` | Console address used by `viewport-adopt`, instead of being prompted for it. |
 | `debug` | Logs the console's messages and writes `/tmp/viewport-mpv-N.log`. Contains data from your installation: read it again before sharing it. |
 
-## Keeping up with the streams
-On a Raspberry Pi 4 the limit is not decoding, it is drawing: each tile is a separate mpv window, and the GPU has to scale and present all of them. Measured on a Pi 4B, four windows of 960x540, hardware decoding on throughout:
+## How many cameras a Pi 4 can show
+Every tile is a separate video player, so what runs out is the number of tiles, not the size of the screen. Measured on a Raspberry Pi 4B, 1920x1080, with the sample config:
 
-| Setup | Throughput | Against real time |
-|---|---|---|
-| Decoding alone, no window | 137 fps | ×5.5 |
-| One window | 52 fps | ×2.1 |
-| Four windows, 720p sources, `--vo=gpu` | 13 fps | **×0.54** |
-| Four windows, 720p sources, `--vo=gpu-next` | 27 fps | ×1.08 |
-| Four windows, 360p sources, `--vo=gpu-next` | 39 fps | ×1.56 |
+| Tiles | Result |
+|---|---|
+| 1 to 6 | Comfortable |
+| 9 | At the limit, nothing to spare |
+| 12 | Too slow, the picture falls behind and stays behind |
+| 16 | Does not work: it hangs the Pi's video decoder, and only a reboot clears it |
 
-Below ×1 the tiles fall behind for good, so `--vo=gpu-next` is in the sample config. Two settings that look like they should help do not: `--opengl-swapinterval=0` changes nothing, and `--scale=nearest` is four times **slower** than bilinear.
+Six tiles is the sensible ceiling. Nine works until a camera raises its bitrate.
 
-If the tiles still lag, lower `maxHeight` so that smaller camera channels are requested: 720 or 480 for a wall of four tiles. Fewer pixels to draw is the one lever that always works.
+Figures are for 360p camera channels. Bigger channels cost more, so if tiles lag, set `maxHeight` to 720 or 480 and they will be requested smaller.
+
+Two notes, both measured. The CPU is never what runs out, so a faster processor would not help. And `--vo=gpu-next`, in the sample config, is worth twice the default renderer here -- removing it halves the number of tiles the Pi can drive.
 
 ## Troubleshooting
 - **First boot**: `journalctl -u viewport-firstboot -f`.
@@ -85,3 +86,4 @@ If the tiles still lag, lower `maxHeight` so that smaller camera channels are re
 ## Limitations
 No audio, no PTZ, no fisheye correction. "Motion-based" rotation is time-based. Firmware updates sent by Protect are refused.
 A slot with no stream turns black after 5 to 20 seconds instead of staying frozen.
+A Raspberry Pi 4 drives six tiles comfortably and nine at a push; see *How many cameras a Pi 4 can show*.
